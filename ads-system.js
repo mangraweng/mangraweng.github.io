@@ -12,13 +12,22 @@
     var doc = new DOMParser().parseFromString(String(code || ''), 'text/html');
     Array.prototype.forEach.call(doc.querySelectorAll('script[src]'), function (old) {
       var src = old.getAttribute('src');
-      if (!src || socialLoaded[src]) return;
-      socialLoaded[src] = true;
+      if (!src || socialLoaded[src] === 'loading' || socialLoaded[src] === 'loaded') return;
+      // Mark as loading, not loaded: failed network requests must be retryable.
+      socialLoaded[src] = 'loading';
       var script = document.createElement('script');
       Array.prototype.slice.call(old.attributes).forEach(function (a) {
         script.setAttribute(a.name, a.value);
       });
       script.async = true;
+      script.onload = function () {
+        socialLoaded[src] = 'loaded';
+      };
+      script.onerror = function () {
+        delete socialLoaded[src];
+        console.warn('[Ads] Social Bar script failed; it will be retried:', src);
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
       (document.body || document.head).appendChild(script);
     });
   }
