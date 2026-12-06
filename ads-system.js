@@ -8,9 +8,8 @@
   var socialLoaded = Object.create(null);
   var cfgUrl = '/data/ads-config.json?v=' + Date.now();
 
-  function loadSocialScripts(code) {
-    var doc = new DOMParser().parseFromString(String(code || ''), 'text/html');
-    Array.prototype.forEach.call(doc.querySelectorAll('script[src]'), function (old) {
+  function loadSocialScripts(scripts) {
+    Array.prototype.forEach.call(scripts, function (old) {
       var src = old.getAttribute('src');
       if (!src || socialLoaded[src] === 'loading' || socialLoaded[src] === 'loaded') return;
       // Mark as loading, not loaded: failed network requests must be retryable.
@@ -97,19 +96,31 @@
     }
   }
 
-  function install(sections) {
-    sections.forEach(function (section) {
+  function prepareSections(sections) {
+    var parser = new DOMParser();
+    return sections.map(function (section) {
+      var doc = parser.parseFromString(String(section.code || ''), 'text/html');
+      var scripts = Array.prototype.slice.call(doc.querySelectorAll('script[src]'));
+      return {
+        section: section,
+        scripts: scripts,
+        socialOnly: scripts.length > 0 && scripts.every(function (s) {
+          return (s.getAttribute('src') || '').indexOf('/14/') !== -1;
+        })
+      };
+    });
+  }
+
+  function install(prepared) {
+    prepared.forEach(function (item) {
       try {
-        var code = String(section.code || '');
-        var scripts = Array.prototype.slice.call(new DOMParser().parseFromString(code, 'text/html').querySelectorAll('script[src]'));
-        var socialOnly = scripts.length > 0 && scripts.every(function (s) { return (s.getAttribute('src') || '').indexOf('/14/') !== -1; });
-        if (socialOnly) {
-          loadSocialScripts(code);
+        if (item.socialOnly) {
+          loadSocialScripts(item.scripts);
           return; // Social-bar scripts are global overlays, not inline banner slots.
         }
-        placeBanner(section);
+        placeBanner(item.section);
       } catch (e) {
-        console.warn('[Ads] placement failed: ' + section.id, e);
+        console.warn('[Ads] placement failed: ' + item.section.id, e);
       }
     });
   }
@@ -123,10 +134,19 @@
       var sections = Array.isArray(cfg && cfg.sections) ? cfg.sections.filter(function (s) {
         return s && s.enabled && String(s.code || '').trim();
       }) : [];
-      function run() { install(sections); }
+      // Parse each configured section once; repeated DOM scans reuse this metadata.
+      var prepared = prepareSections(sections);
+      function run() { install(prepared); }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
       else run();
-      var observer = new MutationObserver(run);
+      var observerTimer = null;
+      var observer = new MutationObserver(function () {
+        if (observerTimer) clearTimeout(observerTimer);
+        observerTimer = setTimeout(function () {
+          observerTimer = null;
+          run();
+        }, 100);
+      });
       observer.observe(document.body, { childList: true, subtree: true });
       var tries = 0;
       var timer = setInterval(function () {
