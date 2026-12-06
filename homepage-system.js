@@ -8,8 +8,8 @@
   const norm=v=>String(v??'').toLowerCase().replace(/[-_](ja|raw)$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   const unwrap=d=>{let v=d;for(let i=0;i<6;i++){if(v&&typeof v.content==='string'){try{v=JSON.parse(v.content);continue}catch(e){break}}break}return v&&typeof v==='object'?v:{}};
   const read=async(path)=>{
-    try{const r=await fetch('/'+path,{cache:'no-cache'});if(r.ok)return unwrap(await r.json())}catch(e){}
-    try{const r=await fetch(GH+path,{cache:'no-cache'});if(r.ok)return unwrap(await r.json())}catch(e){}
+    try{const r=await fetch('/'+path,{cache:'default'});if(r.ok)return unwrap(await r.json())}catch(e){}
+    try{const r=await fetch(GH+path,{cache:'default'});if(r.ok)return unwrap(await r.json())}catch(e){}
     return {};
   };
   const time=c=>{for(const k of ['updated_at','updatedAt','last_updated','lastUpdated','published_at','publishedAt','created_at','createdAt','posted_at','postedAt','date','timestamp']){const n=Date.parse(c?.[k]);if(Number.isFinite(n))return n}return 0};
