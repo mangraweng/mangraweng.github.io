@@ -4,7 +4,7 @@
 var slug='';try{slug=decodeURIComponent(new URLSearchParams(location.search).get('slug')||'')}catch(e){}
 if(!slug)return;
 var SOURCES=['/data/content.json','/data/upcoming-chapters.json','/data/manual-chapters.json'];
-function get(u){return fetch(u+'?enh='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{chapters:[]}}).catch(function(){return{chapters:[]}})}
+function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():{chapters:[]}}).catch(function(){return{chapters:[]}})}
 function unwrap(d){if(d&&typeof d.content==='string'){try{return JSON.parse(d.content)}catch(e){}}return d||{}}
 function norm(v){return String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&amp;/g,'&').replace(/[_–—:：]+/g,'-').replace(/[^a-z0-9]+/g,'-').replace(/-+/g,'-').replace(/^-+|-+$/g,'').replace(/-raw$/,'').replace(/-ja$/,'')}
 function num(c){var n=Number(c&&c.number);if(Number.isFinite(n))return n;var m=String(c&&c.title||c&&c.slug||'').match(/(?:chapter|chap|第)[^0-9]*([0-9]+)/i);return m?Number(m[1]):-1}
