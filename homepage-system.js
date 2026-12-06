@@ -3,13 +3,13 @@
   const app=document.getElementById('app');
   if(!app||window.__mangaAtlasHomepageLoaded)return;
   window.__mangaAtlasHomepageLoaded=true;
-  const GH='https://raw.githubusercontent.com/MangaAtlasjpraw/MangaAtlasJpraw.github.io/main/';
+  const GH='https://raw.githubusercontent.com/rawmangajap/rawmangajap.github.io/main/';
   const esc=v=>String(v??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#039;'}[m]));
   const norm=v=>String(v??'').toLowerCase().replace(/[-_](ja|raw)$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   const unwrap=d=>{let v=d;for(let i=0;i<6;i++){if(v&&typeof v.content==='string'){try{v=JSON.parse(v.content);continue}catch(e){break}}break}return v&&typeof v==='object'?v:{}};
   const read=async(path)=>{
-    try{const r=await fetch('/'+path+'?v='+Date.now(),{cache:'no-store'});if(r.ok)return unwrap(await r.json())}catch(e){}
-    try{const r=await fetch(GH+path+'?v='+Date.now(),{cache:'no-store'});if(r.ok)return unwrap(await r.json())}catch(e){}
+    try{const r=await fetch('/'+path,{cache:'no-cache'});if(r.ok)return unwrap(await r.json())}catch(e){}
+    try{const r=await fetch(GH+path,{cache:'no-cache'});if(r.ok)return unwrap(await r.json())}catch(e){}
     return {};
   };
   const time=c=>{for(const k of ['updated_at','updatedAt','last_updated','lastUpdated','published_at','publishedAt','created_at','createdAt','posted_at','postedAt','date','timestamp']){const n=Date.parse(c?.[k]);if(Number.isFinite(n))return n}return 0};
