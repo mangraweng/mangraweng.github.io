@@ -35,8 +35,8 @@
     if(path==='/chapter.html'||path==='/chapter'){
       if(!slug) return;
       const [content,manual]=await Promise.all([
-        fetch('/data/content.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})),
-        fetch('/data/manual-chapters.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
+        fetch('/data/content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})),
+        fetch('/data/manual-chapters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
       ]);
       const rows=[...(content.chapters||[]),...(manual.chapters||[])];
       const c=rows.find(x=>String(x.slug||'')===String(slug));
