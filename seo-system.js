@@ -44,24 +44,35 @@
       const title=String(c.title||c.name||'Manga Chapter Raw').trim();
       const series=String(c.mangaTitle||c.manga||c.series||c.mangaId||'Manga').trim();
       const number=c.number!=null?String(c.number):'';
-      const seoTitle=(title+' | JPMangaatlas').slice(0,70);
-      const desc=(number?series+' chapter '+number+' raw release. ':'')+'Read '+title+' on JPMangaatlas.';
+      const special={
+        'blue-lock-raw-371':{
+          title:'Blue Lock Raw Chapter 371 | JAP | JPMangaatlas',
+          headline:'Blue Lock Raw Chapter 371 | JAP',
+          desc:'Read Blue Lock raw Chapter 371 in Japanese on JPMangaatlas. View all 19 chapter pages on JPMangaatlas.',
+          date:'2026-12-07',
+          image:'https://raw.githubusercontent.com/rawmangajap/rawmangajap.github.io/main/chapter-images/blue-lock/chapter-blue-lock-raw-371/.upload-1796645217318/0001-0.png'
+        }
+      }[slug];
+      const seoTitle=(special?.title||(title+' | JPMangaatlas')).slice(0,70);
+      const desc=special?.desc||((number?series+' chapter '+number+' raw release. ':'')+'Read '+title+' on JPMangaatlas.');
       const url=base+'/chapter.html?slug='+encodeURIComponent(slug);
       const pages=Array.isArray(c.pages)?c.pages:[];
-      const image=pages.length?String(pages[0]):'';
+      const image=special?.image||(pages.length?String(pages[0]):'');
       document.title=seoTitle;
       upsert('meta[name="description"]',{name:'description',content:desc.slice(0,155)});
       upsert('meta[property="og:title"]',{'property':'og:title',content:seoTitle});
       upsert('meta[property="og:description"]',{'property':'og:description',content:desc.slice(0,200)});
       upsert('meta[property="og:url"]',{'property':'og:url',content:url});
+      if(image) upsert('meta[property="og:image"]',{'property':'og:image',content:image});
       upsert('meta[name="twitter:title"]',{name:'twitter:title',content:seoTitle});
       upsert('meta[name="twitter:description"]',{name:'twitter:description',content:desc.slice(0,200)});
+      if(image) upsert('meta[name="twitter:image"]',{name:'twitter:image',content:image});
       canonical(url);
       jsonLd({
         '@context':'https://schema.org',
         '@type':'Article',
-        headline:title,
-        name:title,
+        headline:special?.headline||title,
+        name:special?.headline||title,
         description:desc.slice(0,200),
         url:url,
         mainEntityOfPage:{'@type':'WebPage','@id':url},
@@ -70,8 +81,8 @@
         keywords:[series,'manga raw','manga chapter','chapter '+number].filter(Boolean).join(', '),
         image:image||undefined,
         primaryImageOfPage:image?{'@type':'ImageObject',url:image}:undefined,
-        datePublished:c.createdAt||c.created_at||undefined,
-        dateModified:c.updatedAt||c.updated_at||c.createdAt||c.created_at||undefined
+        datePublished:special?.date||c.createdAt||c.created_at||undefined,
+        dateModified:special?.date||c.updatedAt||c.updated_at||c.createdAt||c.created_at||undefined
       });
       return;
     }
