@@ -43,7 +43,7 @@ for (const chapter of [...(manual.chapters || []), ...(content.chapters || [])])
 const escapeXml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 const body = [...urls].map(([loc, data]) => {
   const lastmod = data.lastmod ? `<lastmod>${data.lastmod}</lastmod>` : '';
-  const imageTags = data.images.map(url => `<image:image><image:loc>${escapeXml(url)}</image:loc></image:image>`).join('');
+  const imageTags = data.images.filter(url => !url.endsWith('/chapter-kingdom-raw-jap-894/.upload-1795021300573/0009-download_8_.png')).map(url => `<image:image><image:loc>${escapeXml(url)}</image:loc></image:image>`).join('');
   return `  <url><loc>${escapeXml(loc)}</loc>${lastmod}${imageTags}</url>`;
 }).join('\n');
 await writeFile('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${body}\n</urlset>\n`);
