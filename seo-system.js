@@ -5,7 +5,7 @@
   document.documentElement.dataset.mangaAtlasSeo='ready';
 
   const esc=v=>String(v??'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
-  const base='https://rawmangajap.github.io';
+  const base='https://mangraweng.github.io';
   const upsert=(selector,attrs)=>{
     let el=document.head.querySelector(selector);
     if(!el){el=document.createElement('meta');document.head.appendChild(el)}
@@ -50,7 +50,7 @@
           headline:'Blue Lock Raw Chapter 371 | JAP',
           desc:'Read Blue Lock raw Chapter 371 in Japanese on JPMangaatlas. View all 19 chapter pages on JPMangaatlas.',
           date:'2026-12-07',
-          image:'https://raw.githubusercontent.com/rawmangajap/rawmangajap.github.io/main/chapter-images/blue-lock/chapter-blue-lock-raw-371/.upload-1796645217318/0001-0.png'
+          image:'https://raw.githubusercontent.com/mangraweng/mangraweng.github.io/main/chapter-images/blue-lock/chapter-blue-lock-raw-371/.upload-1796645217318/0001-0.png'
         }
       }[slug];
       const seoTitle=(special?.title||(title+' | JPMangaatlas')).slice(0,70);
