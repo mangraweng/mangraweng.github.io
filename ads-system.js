@@ -52,13 +52,36 @@
     return document.querySelector('.reader') || document.querySelector('.pages') || document.querySelector('main') || document.querySelector('article') || document.body;
   }
 
-  function placeBanner(section) {
+  function makeUEUEESlot(section) {
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(String(section.code || ''), 'text/html');
+    var inline = doc.querySelector('script:not([src])');
+    var source = inline ? inline.textContent : '';
+    var zone = (source.match(/dataset\\.zone\\s*=\\s*['"]([^'"]+)['"]/i) || [])[1];
+    var src = (source.match(/s\\.src\\s*=\\s*['"]([^'"]+)['"]/i) || [])[1];
+    if (!zone || !src || !/^https:\\/\\/ueuee\\.com\\//i.test(src)) return null;
+
+    var box = document.createElement('div');
+    box.className = 'manga-atlas-ad-slot manga-atlas-ueuee-slot';
+    box.dataset.maAdSection = String(section.id);
+    box.style.cssText = 'width:100%;min-height:90px;margin:20px auto;padding:8px 0;display:flex;justify-content:center;align-items:center;clear:both;overflow:visible;position:relative;z-index:1;';
+    var script = document.createElement('script');
+    script.dataset.zone = zone;
+    script.dataset.maAdSection = String(section.id);
+    script.src = src;
+    script.async = true;
+    box.appendChild(script);
+    return box;
+  }
+
+  function placeBanner(section, slotFactory) {
     var id = String(section.id || '');
     if (!id || document.querySelector('[data-ma-ad-section="' + CSS.escape(id) + '"]')) return;
     var r = root();
     if (!r) return;
     var p = String(section.placement || 'start').toLowerCase();
-    var box = makeBannerSlot(section);
+    var box = (slotFactory || makeBannerSlot)(section);
+    if (!box) return;
 
     if (p === 'between') {
       var pages = document.querySelector('.pages') || document.querySelector('.reader');
@@ -101,10 +124,13 @@
     return sections.map(function (section) {
       var doc = parser.parseFromString(String(section.code || ''), 'text/html');
       var scripts = Array.prototype.slice.call(doc.querySelectorAll('script[src]'));
+      var ueueeOnly = /ueuee\\.com\\/tag\\.min\\.js/i.test(String(section.code || '')) &&
+        /dataset\\.zone/i.test(String(section.code || ''));
       return {
         section: section,
         scripts: scripts,
-        socialOnly: scripts.length > 0 && scripts.every(function (s) {
+        ueueeOnly: ueueeOnly,
+        socialOnly: !ueueeOnly && scripts.length > 0 && scripts.every(function (s) {
           return (s.getAttribute('src') || '').indexOf('/14/') !== -1;
         })
       };
@@ -117,6 +143,10 @@
         if (item.socialOnly) {
           loadSocialScripts(item.scripts);
           return; // Social-bar scripts are global overlays, not inline banner slots.
+        }
+        if (item.ueueeOnly) {
+          placeBanner(item.section, makeUEUEESlot);
+          return; // UEUEE tags must execute in the page, not inside the isolated banner iframe.
         }
         placeBanner(item.section);
       } catch (e) {
