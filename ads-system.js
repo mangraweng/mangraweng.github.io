@@ -57,9 +57,9 @@
     var doc = parser.parseFromString(String(section.code || ''), 'text/html');
     var inline = doc.querySelector('script:not([src])');
     var source = inline ? inline.textContent : '';
-    var zone = (source.match(/dataset\\.zone\\s*=\\s*['"]([^'"]+)['"]/i) || [])[1];
-    var src = (source.match(/s\\.src\\s*=\\s*['"]([^'"]+)['"]/i) || [])[1];
-    if (!zone || !src || !/^https:\\/\\/ueuee\\.com\\//i.test(src)) return null;
+    var zone = (source.match(/dataset\.zone\s*=\s*['"]([^'"]+)['"]/i) || [])[1];
+    var src = (source.match(/s\.src\s*=\s*['"]([^'"]+)['"]/i) || [])[1];
+    if (!zone || !src || !/^https:\/\/ueuee\.com\//i.test(src)) return null;
 
     var box = document.createElement('div');
     box.className = 'manga-atlas-ad-slot manga-atlas-ueuee-slot';
@@ -124,8 +124,8 @@
     return sections.map(function (section) {
       var doc = parser.parseFromString(String(section.code || ''), 'text/html');
       var scripts = Array.prototype.slice.call(doc.querySelectorAll('script[src]'));
-      var ueueeOnly = /ueuee\\.com\\/tag\\.min\\.js/i.test(String(section.code || '')) &&
-        /dataset\\.zone/i.test(String(section.code || ''));
+      var ueueeOnly = /ueuee\.com\/tag\.min\.js/i.test(String(section.code || '')) &&
+        /dataset\.zone/i.test(String(section.code || ''));
       return {
         section: section,
         scripts: scripts,
